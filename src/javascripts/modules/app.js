@@ -423,6 +423,7 @@ class App {
      _requestCreateTicket(agent_id, person_id, hash, tt_url, id, clientid, direction, answertime, recorded) {
        var options = {
          url:  tt_url + 'ZenDesk_CreateTicket',
+         type: 'POST',
          cors: false,
           data: {agent_id: agent_id, person: person_id, h: hash, uuid: id, client_id: clientid, call_direction: direction, answer_time: answertime, recorded_url: recorded}
        };

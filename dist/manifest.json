@@ -15,7 +15,7 @@
       "background": "assets/iframe.html"
     }
   },
-  "version": "2.9",
+  "version": "2.10",
   "frameworkVersion": "2.0",
   "domainWhitelist": [ "{{setting.server}}" ],
     "parameters": [
