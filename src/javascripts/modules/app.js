@@ -24,13 +24,6 @@ class App {
 
         this._settingsUrl = 'https://' + appData.metadata.settings.server + '/events_manager/';
         this._settingsUser = appData.metadata.settings.username;
-        this._settingsToken = appData.metadata.settings.api_token;
-
-        this._marketplaceHeaders = {
-            'X-Zendesk-Marketplace-Name': 'Monema Phone System',
-            'X-Zendesk-Marketplace-Organization-Id': 744,
-            'X-Zendesk-Marketplace-App-Id': 85798
-        };
 
         this._location = appData.context.location;
 
@@ -101,7 +94,7 @@ class App {
               $("#voipsyscomaudio").hide();
               $("#recorded-call-title").hide();
               $("#norecorded-call-title").hide();
-              var ret = this._requestGetRecordedUrl(ticket.ticket.id, this._settingsUrl, this._settingsUser, this._settingsToken).then(function(data) {
+              var ret = this._requestGetRecordedUrl(ticket.ticket.id, this._settingsUrl, this._settingsUser).then(function(data) {
                 if(data.recording_url && data.recording_url.length)
                 {
                   $("#voipsyscomaudio").attr("src",data.recording_url);
@@ -401,7 +394,7 @@ class App {
 
       var that = this;
 
-      this._requestCallTo(agent_id, this._userToCall.id, this._settingsUrl, this._settingsUser, this._settingsToken).then(function(data) {
+      this._requestCallTo(agent_id, this._userToCall.id, this._settingsUrl, this._settingsUser).then(function(data) {
             if(data && data.hasOwnProperty('success') && data.success == 1)
             {
               that._client.invoke('notify',I18n.t('app.call-to-success'), 'notice', 4000);
@@ -417,9 +410,10 @@ class App {
     _notifyAppId() {    
         var options = {        
          url:  this._settingsUrl + 'ZenDesk_updateAppId',
-         headers: this._marketplaceHeaders,
-         cors: true,
-         data: {login: this._settingsUser, t: this._settingsToken, app_id: this._appId },
+         type: 'POST',
+         cors: false,
+         secure: true,
+         data: {login: this._settingsUser, t: '{{setting.api_token}}', app_id: this._appId },
          dataType: 'json'
        };
 
@@ -429,9 +423,8 @@ class App {
      _requestCreateTicket(agent_id, person_id, hash, tt_url, id, clientid, direction, answertime, recorded) {
        var options = {
          url:  tt_url + 'ZenDesk_CreateTicket',
-         headers: this._marketplaceHeaders,
-         cors: true,
-         data: {agent_id: agent_id, person: person_id, h: hash, uuid: id, client_id: clientid, call_direction: direction, answer_time: answertime, recorded_url: recorded}
+         cors: false,
+          data: {agent_id: agent_id, person: person_id, h: hash, uuid: id, client_id: clientid, call_direction: direction, answer_time: answertime, recorded_url: recorded}
        };
        this._client.request(options);
      }
@@ -439,9 +432,8 @@ class App {
     _requestOpenPersonTab(agent_id, person_id, hash, tt_url, id, clientid) {
        var options = {
          url:  tt_url + 'ZenDesk_ViewPerson',
-         headers: this._marketplaceHeaders,
-         cors: true,
-         data: {agent_id: agent_id, person: person_id, h: hash, uuid: id, client_id: clientid}
+         cors: false,
+          data: {agent_id: agent_id, person: person_id, h: hash, uuid: id, client_id: clientid}
        };
        this._client.request(options);
      }
@@ -449,31 +441,32 @@ class App {
      _requestCreatePerson(agent_id, hash, tt_url, id, clientid, phone, original_phone) {
        var options = {
          url:  tt_url + 'ZenDesk_CreatePerson',
-         headers: this._marketplaceHeaders,
-         cors: true,
-         data: {agent_id: agent_id, h: hash, uuid: id, client_id: clientid, phone_number: phone, original_phone_number: original_phone}
+         cors: false,
+          data: {agent_id: agent_id, h: hash, uuid: id, client_id: clientid, phone_number: phone, original_phone_number: original_phone}
        };
        this._client.request(options);
      }
 
-     _requestGetRecordedUrl(ticket_id, tt_url, user, token) {
+     _requestGetRecordedUrl(ticket_id, tt_url, user) {
        var options = {
-         url:  tt_url + 'ZenDesk_getRecordedUrl',
-         headers: this._marketplaceHeaders,
-         cors: true,
-         data: {ticket: ticket_id, login: user, t: token },
+          url:  tt_url + 'ZenDesk_getRecordedUrl',
+         type: 'POST',
+         cors: false,
+         secure: true,
+         data: {ticket: ticket_id, login: user, t: '{{setting.api_token}}' },
          dataType: 'json'
        };
 
        return this._client.request(options);
      }
 
-    _requestCallTo(agent_id, person_id, tt_url, user, token) {
+    _requestCallTo(agent_id, person_id, tt_url, user) {
        var options = {
-         url:  tt_url + 'ZenDesk_CallTo',
-         headers: this._marketplaceHeaders,
-         cors: true,
-         data: {agent_id: agent_id, person: person_id, login: user, t: token },
+          url:  tt_url + 'ZenDesk_CallTo',
+         type: 'POST',
+         cors: false,
+         secure: true,
+         data: {agent_id: agent_id, person: person_id, login: user, t: '{{setting.api_token}}' },
          dataType: 'json'
        };
 
@@ -484,9 +477,8 @@ class App {
      _requestViewTicket(agent_id, ticket_id, hash, tt_url, id, clientid) {
        var options = {
          url:  tt_url + 'ZenDesk_ViewTicket',
-         headers: this._marketplaceHeaders,
-         cors: true,
-         data: {agent_id: agent_id, ticket: ticket_id, h: hash, uuid: id, client_id: clientid}
+         cors: false,
+          data: {agent_id: agent_id, ticket: ticket_id, h: hash, uuid: id, client_id: clientid}
        };
        this._client.request(options);
      }
